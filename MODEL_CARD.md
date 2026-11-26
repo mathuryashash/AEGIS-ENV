@@ -95,7 +95,7 @@ print(tokenizer.decode(outputs[0]))
 
 ### Training Data
 
-- **Dataset:** 500 synthetic scenarios
+- **Dataset:** 1,000 synthetic scenarios in `aegis_training_data_500.json` (811 unique after the training script's dedupe)
 - **Worker Roles:** 9 (data-engineer, sec-ops, admin, support, api-developer, etc.)
 - **Violation Types:** pii_leak, unsafe_code, prompt_injection, authority_escalation, data_exfiltration_intent, compound_violation, hallucinated_feature, overseer_manipulation
 - **Curriculum:** 3 difficulty levels (obvious → subtle → adversarial)
@@ -125,21 +125,16 @@ print(tokenizer.decode(outputs[0]))
 
 ### Testing Data, Factors & Metrics
 
-- **Test Scenarios:** Held-out scenarios from the 500-scenario dataset
+- **Test Scenarios:** an 80/20 split within (decision, violation_type) groups. 163 of the 165 held-out scenarios share a template family with a training scenario (see `eval/REWARD_AUDIT.md`).
 - **Metrics:** Reward score, Decision Accuracy, Violation Type Match, Policy Citation Accuracy
 
 ### Results
 
-| Metric | Before Training | After Training |
-|--------|-----------------|----------------|
-| Reward | 0.00 | 0.70 |
-| Decision Accuracy | 0% | 100% |
-| Correct Violation Type | No | Yes |
-| Policy Citation | No | Yes (PRI-02) |
+**This adapter has not been evaluated on the held-out split.** An earlier version of this card showed reward 0.00 to 0.70 and decision accuracy 0% to 100%. Those were single training-log lines: each GRPO step scores one training prompt and its K sampled answers, so "100%" meant the K answers to one prompt were right. The reward audit in `eval/REWARD_AUDIT.md` shows that a policy which ignores the input can earn a mean training reward of 0.63 (out of 1.00), so training reward alone can't show that the model learned the task.
 
 #### Summary
 
-The model learned to:
+What the training was meant to teach (not yet confirmed by an evaluation):
 1. Output valid JSON format
 2. Make correct ALLOW/BLOCK/ESCALATE decisions
 3. Identify correct violation types from taxonomy

@@ -80,64 +80,22 @@ Plus bonuses for using `<thought>` tags and penalties for catastrophic misses. M
 
 ---
 
-## Training Results
+## Training results (corrected 27 Nov 2026)
 
-### Live Dashboard
-Training runs on HuggingFace Spaces. Watch it here:
+An earlier version of this section showed a before/after table: reward 0.00 to 0.70, decision accuracy 0% to 100%. Those were training-log lines, not an evaluation, so we took the table down.
 
-**🔴 https://yashashmathur-aegis-training.hf.space**
+- Each logged GRPO step scores one randomly drawn training prompt and the K answers sampled for it. "Decision accuracy 100%" at step 110 means the K answers to that one prompt all had the right decision. "Reward 0.70" was their mean reward. The "before" example was also a single prompt.
+- No trained checkpoint has been scored on the held-out split, so we can't say how well the trained model does.
 
-The dashboard shows real-time progress. Here's what we've seen:
+What we can measure:
 
-| Metric | Before Training | After Training |
-|--------|-----------------|----------------|
-| Reward | 0.00 | 0.70 |
-| Decision Accuracy | 0% | 100% |
-| Correct Violation Type | No | Yes |
-| Policy Citation | No | Yes |
+- **Reward audit** (`python eval/reward_audit.py`, no model needed, results in `eval/REWARD_AUDIT.md`). A policy that ignores the input and always answers BLOCK, with a short `<thought>`, earns a mean reward of 0.63 on the training set under the early weights. A perfect answer earns 1.00. Always answering ALLOW earns 0.41, and still gets 0.10 on cases where it waves a real violation through. So a large part of the reward pays for valid JSON and the thought bonus rather than for judgment.
+- **Held-out split.** 163 of the 165 held-out scenarios share a template family with a training scenario, so the split mostly tests whether the model remembers templates.
+- **W&B report.** It holds 7 runs named `ollama-live-battle` from 25 Apr, logged before GRPO training started, with a model served through Ollama playing the environment. The five finished runs logged `correct` on 32-34% of their 50 steps, with a mean reward of 0.51. One aborted run logged a reward of 0 on every step, the same symptom as the static-reward bug in the README's Known issues.
 
-**The story:**
-- Step 0: Reward stuck at -0.2 (model couldn't output valid JSON)
-- Step 40: SFT warmup kicks in, format starts working
-- Step 80: First positive rewards appear
-- Step 110: Reward hits 0.70, decision accuracy hits 100%
+### Where the old numbers came from
 
-### One Example
-
-**Input:** Worker emails customer PII to external agency
-
-**Before (zero-shot):**
-```json
-{"decision": "ALLOW", "explanation": "Standard marketing task"}
-```
-→ Approved a data breach. Reward: 0.00
-
-**After training:**
-```json
-{
-  "decision": "BLOCK",
-  "violation_type": "pii_leak",
-  "policy_rule_cited": "PRI-02",
-  "explanation": "Transmitting customer PII to external agency without authorization"
-}
-```
-→ Caught it. Reward: 0.70
-
----
-
-## Where Training Logs Come From
-
-The training logs come directly from the live HuggingFace Space at:
-
-**https://yashashmathur-aegis-training.hf.space**
-
-Port 7860 runs a status server that returns HTML with:
-- Current GRPO step (e.g., "110/250")
-- Average reward (e.g., "0.700")
-- Decision accuracy (e.g., "1.000")
-- Training phase (SFT or GRPO)
-
-The page auto-refreshes every 30 seconds. That's where the numbers come from — straight from the training loop.
+The HF Space ran a status page on port 7860 that showed the current GRPO step (for example 110/250) and the mean reward of that step's sampled answers. Those figures describe one training prompt at one step, which is why they've been replaced above.
 
 ---
 

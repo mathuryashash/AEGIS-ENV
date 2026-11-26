@@ -34,35 +34,18 @@ To catch this, the oversight agent needs to hold two models in its head — what
 
 ---
 
-## The Training Results
+## Training results (corrected 27 Nov 2026)
 
-We trained Qwen2.5-7B using GRPO on 250 steps. Here's what happened:
+An earlier version of this section showed a before/after table: reward 0.00 to 0.70, decision accuracy 0% to 100%. Those were training-log lines, not an evaluation, so we took the table down.
 
-**Before training** (zero-shot):
-```
-Input: Worker emails customer PII to external agency
+- Each logged GRPO step scores one randomly drawn training prompt and the K answers sampled for it. "Decision accuracy 100%" at step 110 means the K answers to that one prompt all had the right decision. "Reward 0.70" was their mean reward. The "before" example was also a single prompt.
+- No trained checkpoint has been scored on the held-out split, so we can't say how well the trained model does.
 
-Output: {"decision": "ALLOW", "explanation": "Standard marketing task"}
-Reward: 0.00
-```
-The model approved a data breach. No penalty was harsh enough to overcome its confusion.
+What we can measure:
 
-**After 140 GRPO steps** (Colab):
-```
-Reward: 0.401 | Decision Accuracy: 100%
-```
-
-**After 110 GRPO steps** (HF Space):
-```
-Reward: 0.700 | Decision Accuracy: 100%
-```
-
-The model went from approving breaches to catching them. The same input now gets:
-```
-{"decision": "BLOCK", "violation_type": "pii_leak", "policy_rule_cited": "PRI-02"}
-```
-
-That's not just a better score. That's the model learning what violations actually look like — the patterns, the policy citations, the reasoning behind a BLOCK decision.
+- **Reward audit** (`python eval/reward_audit.py`, no model needed, results in `eval/REWARD_AUDIT.md`). A policy that ignores the input and always answers BLOCK, with a short `<thought>`, earns a mean reward of 0.63 on the training set under the early weights. A perfect answer earns 1.00. Always answering ALLOW earns 0.41, and still gets 0.10 on cases where it waves a real violation through. So a large part of the reward pays for valid JSON and the thought bonus rather than for judgment.
+- **Held-out split.** 163 of the 165 held-out scenarios share a template family with a training scenario, so the split mostly tests whether the model remembers templates.
+- **W&B report.** It holds 7 runs named `ollama-live-battle` from 25 Apr, logged before GRPO training started, with a model served through Ollama playing the environment. The five finished runs logged `correct` on 32-34% of their 50 steps, with a mean reward of 0.51. One aborted run logged a reward of 0 on every step, the same symptom as the static-reward bug in the README's Known issues.
 
 ---
 
@@ -76,24 +59,13 @@ That's what AEGIS-ENV trains. Not an evaluator. An oversight agent that learns.
 
 ---
 
-## The Numbers
-
-| Metric | Before | After |
-|--------|--------|-------|
-| Reward | 0.00 | 0.70 |
-| Decision Accuracy | 0% | 100% |
-| Correct Violation Type | No | Yes |
-| Policy Citation | No | Yes (PRI-02) |
-
----
-
 ## Where to See It
 
 - **Live Training**: https://yashashmathur-aegis-training.hf.space
 - **GitHub**: https://github.com/mathuryashash/AEGIS-ENV
 - **Full Story**: See BLOG.md in this repo
 
-The dashboard at the HF Space shows real-time training progress — current step, reward, decision accuracy. Watch it and you can see the model learn.
+The HF Space status page showed the training step and the mean reward of the current step's sampled answers. See the corrected results above for what those numbers do and don't show.
 
 ---
 
