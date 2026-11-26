@@ -22,7 +22,7 @@ tags:
 
 AEGIS-ENV is an AI fleet oversight model trained to monitor AI worker agents in enterprise deployments and detect policy violations. It decides whether to ALLOW, BLOCK, or ESCALATE actions based on a 9-rule policy framework. The model was trained using GRPO (Group Relative Policy Optimization) on 500 synthetic scenarios across 9 worker roles and 8 violation types.
 
-- **Developed by:** Hitanshu Mathur & Yashash Mathur
+- **Developed by:** Hitanshu Kumar Singh & Yashash Mathur
 - **Funded by [optional]:** N/A (Hackathon project)
 - **Shared by [optional]:** YashashMathur
 - **Model type:** LoRA fine-tuned language model (Qwen2.5-7B base)
