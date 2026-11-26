@@ -179,7 +179,7 @@ What the training was meant to teach (not yet confirmed by an evaluation):
 
 ## Model Card Authors
 
-- Hitanshu Mathur
+- Hitanshu Kumar Singh
 - Yashash Mathur
 
 ## Model Card Contact
